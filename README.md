@@ -95,18 +95,21 @@ for the 10 000 public queries.
 ## Running the experiments
 
 The job scripts are PBS scripts for the MetaCentrum grid (`qsub <script>`). Each script sets
-`REPO_DIR` and the paths to the data, the raw datasets and the conda environment at its top.
-Change them there, or pass the repository path with `qsub -v REPO_DIR=<path> <script>`.
+`REPO_DIR` at its top and reads the paths to the data, the raw datasets and the conda environment
+from `config.sh` in the repository root. Change the paths in `config.sh`, and the repository path
+in the `REPO_DIR` line of the script or with `qsub -v REPO_DIR=<path> <script>`.
 
 1. **Train the catalyzers:** `catalyzer/train_scripts/model_train*.sh`. Checkpoints go to
    `catalyzer/checkpoints/<dataset><dout>/<lambda>/checkpoint.pth.best`.
 2. **Export the vectors:** `catalyzer/export_scripts/export_run*.sh`, layout above.
 3. **Ceilings and the choice of lambda:** `other-experiments/knn_scripts/knn_<dataset>.sh`.
 4. **Indexes:** `indexes/<index>/<index>_scripts/*.sh`. Results go to `results/<index>/<dataset>/`.
+   The repetitions on the 1M datasets were run with
+   `qsub -v OUTPUT_DIR=<repo>/results/<index>/<dataset>/runN <script>`.
 5. **Other experiments:** the scripts in `other-experiments/*_scripts/`, plus
    `compute_true_neighbors.sh` (needed before the LAION index runs).
 6. **Figures:** `python plots/generate_<name>.py` writes to `plots/output/`.
-   `python plots/extract_build_time_table.py` prints the build-time table.
+   `python plots/extract_build_time_table.py` prints the build-time tables.
 
 The reproduction of the original paper with the authors' checkpoints is
 `catalyzer/reproduce.sh` (upstream) and `catalyzer/reproduce_metacentrum.sh`.
@@ -133,15 +136,17 @@ results are saved in `example/output/results/`. The numbers differ from the thes
 | Thesis | Script | Results |
 |---|---|---|
 | Fig. 5.1, Table 5.4 | `plots/generate_lambda_ceiling_figure.py` | `results/knn/*/knn_ceiling_results.csv`, `results/knn/laion/knn_ceiling_full.csv` |
+| Table 5.4 (Top 50), Section 5.10 | `other-experiments/knn_scripts/knn_top.sh` | `results/knn/*/knn_top_results.csv` |
 | Fig. 5.2 | `plots/generate_pca_baseline_figure.py` | `results/knn/bigann/knn_ceiling_results_pca.csv` |
 | Table 5.3 | `other-experiments/knn_authors.py` | `results/knn/*/knn_ceiling_authors.csv` |
 | Figs. 5.3 to 5.11, C.1 to C.10 | `plots/generate_<index>_figures.py`, `plots/generate_knn_consistency_bigann.py` | `results/<index>/<dataset>/` |
 | Table 5.5 | (bucket imbalance column) | `results/<index>/<dataset>/knn_consistency_*.csv` |
 | Figs. 5.12, D.1, D.2, Table 5.6 | `plots/generate_spearman_figure.py` | `results/<index>/<dataset>/` |
-| Table 5.7 | `other-experiments/rerank_original.py` | `results/rerank/bigann/` |
-| Table 5.8 | `plots/extract_build_time_table.py` | `results/<index>/<dataset>/` |
-| Table 5.9 | `other-experiments/measure_inference.py` | `results/inference/inference_times.csv` |
-| Figs. 5.13, C.11, C.12 | `plots/generate_e2e_figure.py` | `results/<index>/<dataset>/`, `results/inference/` |
+| Table 5.7 | `other-experiments/rerank_original.py` | `results/rerank/bigann/`, `results/rerank/deep1b/` |
+| Tables 5.8, 5.9 | `plots/extract_build_time_table.py` | `results/<index>/<dataset>/` with `run2/`, `run3/` |
+| Table 5.10 | `other-experiments/measure_inference.py` | `results/inference/inference_times.csv` |
+| Figs. 5.13, C.11, C.12 | `plots/generate_e2e_figure.py` | `results/<index>/<dataset>/` with `run2/`, `run3/`, `results/inference/` |
+| Section 5.9.4 (one query at a time) | `--batch1-nlist` of `indexes/ivfflat/ivfflat_index.py`, `--batch1-M` of `indexes/hnsw/hnsw_index.py` | column `search_time_batch1` in `results/{ivfflat,hnsw}/<dataset>/` with `run2/`, `run3/` |
 | Section 5.8 (LAION duplicates), Section 4.3 (training slice) | `other-experiments/count_duplicates.py`, `check_train_overlap.py` | `results/duplicates/laion/` |
 | Section 5.10 (300 epochs) | `catalyzer/train_scripts/model_train_300.sh` | `results/knn/bigann/knn_ceiling_300.csv` |
 | Table A.1 | `other-experiments/verify_knn_equivalence.py` | `results/knn_equivalence/verify_knn_results.md` |
@@ -149,8 +154,9 @@ results are saved in `example/output/results/`. The numbers differ from the thes
 
 Notes:
 
-- **[to update after the repeated 1M runs]** Every build and search time is a single
-  measurement. The LAION jobs ran on different nodes.
+- On the 1M datasets every build and search time in the thesis is the median of three runs,
+  the CSV files in `results/<index>/<dataset>/` and in its subfolders `run2/` and `run3/`.
+  Recall and consistency come from the main folder. The LAION jobs ran once, on different nodes.
 
 ## Copied code
 

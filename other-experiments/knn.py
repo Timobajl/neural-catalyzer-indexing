@@ -11,10 +11,12 @@ import pandas as pd
 import os
 
 
-def get_recall(I: np.ndarray, gt: np.ndarray, k: int) -> float:
+def get_recall(I: np.ndarray, gt: np.ndarray, k: int, gt_k: int | None = None) -> float:
+    """Share of the gt_k true nearest neighbors among the top k results (gt_k = k by default)."""
+    gt_k = k if gt_k is None else gt_k
     n = len(I)
-    correct = sum(np.isin(I[i, :k], gt[i, :k]).sum() for i in range(n))
-    return round(correct / (n * k), 4)
+    correct = sum(np.isin(I[i, :k], gt[i, :gt_k]).sum() for i in range(n))
+    return round(correct / (n * gt_k), 4)
 
 
 def load_subset(xb_path: str, n_samples: int | None, seed: int) -> np.ndarray:
@@ -65,6 +67,8 @@ if __name__ == "__main__":
     parser.add_argument("--output-name", default="knn_ceiling_results.csv")
     parser.add_argument("--metric", choices=["l2", "ip"], default="l2")
     parser.add_argument("--k-list", default="1,5,10,30")
+    parser.add_argument("--top-list", default=None,
+                        help="Also report 10-recall@K, the share of the 10 true nearest neighbors among the top K, e.g. 50,100")
     parser.add_argument("--n-samples", type=int, default=None)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--xt", default=None, help="Path to training/learn vectors (required with --pca-dim)")
@@ -73,6 +77,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     k_list = [int(k) for k in args.k_list.split(",")]
+    top_list = [int(k) for k in args.top_list.split(",")] if args.top_list else []
 
     xb = load_subset(args.xb, args.n_samples, args.seed)
     xq = np.load(args.xq).astype("float32")
@@ -93,7 +98,7 @@ if __name__ == "__main__":
     add_time = time.time() - t0
 
     t0 = time.time()
-    D, I = index.search(xq, max(k_list))
+    D, I = index.search(xq, max(k_list + top_list))
     search_time = time.time() - t0
 
     if args.gt is None:
@@ -105,6 +110,7 @@ if __name__ == "__main__":
         gt = np.load(args.gt)
 
     recalls = {f"recall@{k}": get_recall(I, gt, k) for k in k_list}
+    recalls.update({f"10-recall@{k}": get_recall(I, gt, k, gt_k=10) for k in top_list})
 
     print(f"[{args.label}] " + " | ".join(f"{k_name}: {v:.4f}" for k_name, v in recalls.items())
           + f" | Search: {search_time:.2f}s")

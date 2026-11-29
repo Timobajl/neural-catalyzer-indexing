@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -l select=1:ncpus=32:mem=24gb:scratch_local=10gb:cluster=halmir
-#PBS -l walltime=02:00:00
+#PBS -l walltime=03:00:00
 # Usage: qsub hnsw_scripts/hnsw_deep.sh
 
 set -euo pipefail
@@ -13,10 +13,11 @@ PAIRS=(
 )
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/indexes/hnsw"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/hnsw/deep1b"}
 
-DEEP_ORIG="/storage/brno2/home/martykant/data/deep1b/original/"
+DEEP_ORIG="$DATA_DIR/deep1b/original/"
 TARGET_ORIG="$SCRATCHDIR/original"
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
@@ -39,7 +40,7 @@ echo "====================================================="
 echo "Copy deep1b original"
 cp -r "$DEEP_ORIG" "$TARGET_ORIG"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 echo "Running HNSW with deep1b_original"
@@ -50,6 +51,7 @@ echo "Running HNSW with deep1b_original"
   --label original \
   --mode both \
   --no-save-index \
+  --batch1-M 32 \
   --output-dir "$OUTPUT_DIR"
 
 # Every (dout, lambda) pair
@@ -61,7 +63,7 @@ for pair in "${PAIRS[@]}"; do
     echo "====================================================="
 
     LAMBDA_LABEL="${LAMBDA//./_}"
-    DEEP="/storage/brno2/home/martykant/data/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
+    DEEP="$DATA_DIR/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
     TARGET="${SCRATCHDIR}/${DIM}_${LAMBDA_LABEL}"
 
     echo "Copy deep1b ${DIM} for lambda ${LAMBDA}"
@@ -75,6 +77,7 @@ for pair in "${PAIRS[@]}"; do
       --label "catalyzer${DIM}_${LAMBDA_LABEL}" \
       --mode both \
       --no-save-index \
+      --batch1-M 32 \
       --output-dir "${OUTPUT_DIR}"
 
     echo "Cleaning up scratch for DIM ${DIM} lambda ${LAMBDA}"

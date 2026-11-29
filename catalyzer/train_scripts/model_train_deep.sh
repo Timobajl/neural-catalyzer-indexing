@@ -7,8 +7,9 @@ DOUT=${DOUT:-16}
 LAMBDA=${LAMBDA:-0.01}
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/catalyzer"
-DEEP1B_DIR="/storage/brno2/home/martykant/datasets/deep1b"
+DEEP1B_DIR="$DATASETS_DIR/deep1b"
 TARGET_DIR="$SCRIPT_DIR/checkpoints/deep1b${DOUT}/${LAMBDA}"
 
 mkdir -p "$TARGET_DIR"
@@ -46,7 +47,7 @@ COPY_END=$(date +%s)
 COPY_TIME=$((COPY_END - COPY_START))
 echo "Data copying finished in $COPY_TIME seconds."
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd $SCRIPT_DIR
 
 

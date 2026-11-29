@@ -48,8 +48,9 @@ PAIRS=(
 )
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/knn/laion"}
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original"
+LAION_ORIG="$DATA_DIR/laion/original"
 GT_FILE="$SCRATCHDIR/gt_laion_1m.npy"
 SCRIPT_DIR="$REPO_DIR/other-experiments"
 
@@ -71,7 +72,7 @@ echo "====================================================="
 
 cd $SCRIPT_DIR
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 
 # 1. Original space, which also gives the ground truth of the 1M subset
 echo "Running Exact k-NN with laion_original"
@@ -93,7 +94,7 @@ for pair in "${PAIRS[@]}"; do
     echo "====================================================="
 
     LAMBDA_LABEL="${LAMBDA//./_}"
-    CAT="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}"
+    CAT="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}"
 
     /usr/bin/time -v python -u knn.py \
       --xb "${CAT}/xbt.npy" \

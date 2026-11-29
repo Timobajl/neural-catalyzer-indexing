@@ -22,9 +22,10 @@ MODELS=(
 )
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/other-experiments"
 OUTPUT_DIR="$REPO_DIR/results/inference"
-DATA="/storage/brno2/home/martykant/data"
+DATA="$DATA_DIR"
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
 export MKL_NUM_THREADS=$PBS_NUM_PPN
@@ -42,7 +43,7 @@ echo "Job start: $(date)"
 echo "Host: $(hostname)"
 echo "====================================================="
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 export PYTHONPATH="$REPO_DIR/catalyzer"
 

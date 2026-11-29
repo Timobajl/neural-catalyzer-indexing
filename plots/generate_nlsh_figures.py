@@ -13,8 +13,8 @@ from common import (common_nprobe, load_results, plot_recall_vs_distcomp,
                     plot_recall_vs_distcomp_full, space_name)
 
 
-def results(ds):
-    df = load_results("nlsh", ds, "nlsh_results_*.csv")
+def results(ds, run=None):
+    df = load_results("nlsh", ds, "nlsh_results_*.csv", run)
     df["space"] = df["space"].map(space_name)
     return df[df["n_clusters"] == df["n_clusters"].min()]
 

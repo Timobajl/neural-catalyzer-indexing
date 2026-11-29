@@ -349,6 +349,10 @@ if __name__ == "__main__":
         help="Comma-separated nlist values. Default: sqrt(n), 2*sqrt(n), 4*sqrt(n).",
     )
     parser.add_argument("--nprobe-values", type=str, default="1,2,4,8,16,32,64,128")
+    parser.add_argument(
+        "--batch1-nlist", type=int, default=None,
+        help="Also time the search one query at a time at this nlist (search_time_batch1).",
+    )
 
     parser.add_argument("--chunk-size", type=int, default=500_000)
     parser.add_argument(
@@ -528,6 +532,14 @@ if __name__ == "__main__":
                 r10 = get_recall(I, gt, 10)
                 r30 = get_recall(I, gt, 30)
 
+                # The same queries one at a time, total time like search_time
+                search_time_batch1 = float("nan")
+                if nlist == args.batch1_nlist:
+                    t0 = time.time()
+                    for i in range(nq):
+                        index.search(xq[i:i + 1], 30)
+                    search_time_batch1 = time.time() - t0
+
                 print(
                     f"  nprobe={nprobe:4d} | R@1={r1:.4f} R@10={r10:.4f} R@30={r30:.4f}"
                     f" | dist_comp={avg_dist_comp:.0f} | {search_time:.3f}s"
@@ -547,6 +559,7 @@ if __name__ == "__main__":
                     "train_time":        train_time,
                     "add_time":          add_time,
                     "search_time":       search_time,
+                    "search_time_batch1": search_time_batch1,
                 })
 
             out_path = os.path.join(args.output_dir, f"ivf_results_{args.label}.csv")

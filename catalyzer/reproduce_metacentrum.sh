@@ -4,9 +4,10 @@
 # Usage: qsub reproduce_metacentrum.sh
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/catalyzer"
-BIGANN_DIR="/storage/brno2/home/martykant/datasets/bigann"
-DEEP1B_DIR="/storage/brno2/home/martykant/datasets/deep1b"
+BIGANN_DIR="$DATASETS_DIR/bigann"
+DEEP1B_DIR="$DATASETS_DIR/deep1b"
 LOG_FILE="$SCRIPT_DIR/reproduce_interactive.log"
 BYTES=1320000000  # first 10 M vectors (132 B each)
 export BIGANN_PATH="$SCRATCHDIR/bigann"
@@ -54,7 +55,7 @@ COPY_END=$(date +%s)
 COPY_TIME=$((COPY_END - COPY_START))
 echo "Data copying finished in $COPY_TIME seconds."
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 
 
 echo "Writing the reproduction output to $LOG_FILE"

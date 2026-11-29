@@ -9,11 +9,13 @@ DIM=16
 LAMBDA="0.1"
 LAMBDA_LABEL="${LAMBDA//./_}"
 
-LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
+REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
+
+LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 TARGET="$SCRATCHDIR/${DIM}_${LAMBDA_LABEL}"
 
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+LAION_ORIG="$DATA_DIR/laion/original/"
 CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 
 SCRIPT_DIR="$REPO_DIR/indexes/lmi"
@@ -47,7 +49,7 @@ echo "Copy original gt"
 mkdir -p "$TARGET_ORIG"
 cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 echo "Running LMI with laion${DIM} (lambda ${LAMBDA})"

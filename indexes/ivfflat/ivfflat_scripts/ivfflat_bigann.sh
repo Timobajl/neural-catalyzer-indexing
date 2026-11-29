@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -l select=1:ncpus=32:mem=16gb:scratch_ssd=10gb:cluster=halmir
-#PBS -l walltime=1:00:00
+#PBS -l walltime=2:00:00
 # Usage: qsub ivfflat_scripts/ivfflat_bigann.sh
 
 set -euo pipefail
@@ -13,10 +13,11 @@ PAIRS=(
 )
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/indexes/ivfflat"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/ivfflat/bigann"}
 
-BIGANN_ORIG="/storage/brno2/home/martykant/data/bigann/original/"
+BIGANN_ORIG="$DATA_DIR/bigann/original/"
 TARGET_ORIG="$SCRATCHDIR/original"
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
@@ -39,7 +40,7 @@ echo "====================================================="
 echo "Copy bigann original"
 cp -r "$BIGANN_ORIG" "$TARGET_ORIG"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 echo "Running IVFFlat Index with bigann_original"
@@ -50,6 +51,7 @@ echo "Running IVFFlat Index with bigann_original"
   --label original \
   --mode both \
   --no-save-index \
+  --batch1-nlist 1000 \
   --output-dir "$OUTPUT_DIR"
 
 
@@ -62,7 +64,7 @@ for pair in "${PAIRS[@]}"; do
     echo "====================================================="
 
     LAMBDA_LABEL="${LAMBDA//./_}"
-    BIGANN="/storage/brno2/home/martykant/data/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
+    BIGANN="$DATA_DIR/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
     TARGET="${SCRATCHDIR}/${DIM}_${LAMBDA_LABEL}"
 
     echo "Copy bigann ${DIM} for lambda ${LAMBDA}"
@@ -76,6 +78,7 @@ for pair in "${PAIRS[@]}"; do
       --label "catalyzer${DIM}_${LAMBDA_LABEL}" \
       --mode both \
       --no-save-index \
+      --batch1-nlist 1000 \
       --output-dir "${OUTPUT_DIR}" \
       --xb-orig "${TARGET_ORIG}/xb.npy"
 

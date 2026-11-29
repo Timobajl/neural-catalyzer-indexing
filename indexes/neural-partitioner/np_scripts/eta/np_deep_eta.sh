@@ -6,10 +6,11 @@
 set -euo pipefail
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/indexes/neural-partitioner"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/np/eta"}
 
-ORIG="/storage/brno2/home/martykant/data/deep1b/original/"
+ORIG="$DATA_DIR/deep1b/original/"
 TARGET_ORIG="$SCRATCHDIR/original"
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
@@ -31,7 +32,7 @@ echo "====================================================="
 echo "Copy deep original"
 cp -r "$ORIG" "$TARGET_ORIG"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 /usr/bin/time -v python -u np_index.py \

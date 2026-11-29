@@ -13,11 +13,12 @@ N_CLUSTERS_LIST=(16 32)
 NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/bigann"}
 
-ORIG="/storage/brno2/home/martykant/data/bigann/original/"
-DATA="/storage/brno2/home/martykant/data/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
+ORIG="$DATA_DIR/bigann/original/"
+DATA="$DATA_DIR/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
 
 TARGET_ORIG="$SCRATCHDIR/original"
 TARGET="$SCRATCHDIR/bigann${DIM}"
@@ -45,7 +46,7 @@ cp -r "$DATA" "$TARGET"
 echo "Copy bigann original"
 cp -r "$ORIG" "$TARGET_ORIG"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 for NC in "${N_CLUSTERS_LIST[@]}"; do

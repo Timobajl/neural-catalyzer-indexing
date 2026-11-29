@@ -13,9 +13,10 @@ PAIRS=(
 )
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/other-experiments"
 OUTPUT_DIR="$REPO_DIR/results/rerank/bigann"
-DATA="/storage/brno2/home/martykant/data/bigann"
+DATA="$DATA_DIR/bigann"
 TARGET_ORIG="$SCRATCHDIR/original"
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
@@ -37,7 +38,7 @@ echo "====================================================="
 echo "Copy bigann original"
 cp -r "$DATA/original" "$TARGET_ORIG"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 export PYTHONPATH="$REPO_DIR/indexes/ivfflat:$REPO_DIR/indexes/lmi"
 

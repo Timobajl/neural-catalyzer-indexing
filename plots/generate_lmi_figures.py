@@ -12,8 +12,8 @@ Usage (from the repository root): python plots/generate_lmi_figures.py
 from common import common_nprobe, load_results, plot_recall_vs_distcomp, plot_recall_vs_distcomp_full
 
 
-def results(ds):
-    df = load_results("lmi", ds, "lmi_results_*.csv")
+def results(ds, run=None):
+    df = load_results("lmi", ds, "lmi_results_*.csv", run)
     return df[df["n_buckets"] == df["n_buckets"].min()]
 
 

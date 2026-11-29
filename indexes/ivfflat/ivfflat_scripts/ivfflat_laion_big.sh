@@ -5,11 +5,13 @@
 
 set -euo pipefail
 
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-LAION768="/storage/brno2/home/martykant/data/laion/catalyzer_d768_l0.0005/"
+REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
+
+LAION_ORIG="$DATA_DIR/laion/original/"
+LAION768="$DATA_DIR/laion/catalyzer_d768_l0.0005/"
 LAION_N=102144212
 
-REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
 CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 
 SCRIPT_DIR="$REPO_DIR/indexes/ivfflat"
@@ -35,7 +37,7 @@ echo "Job start: $(date)"
 echo "Host: $(hostname)"
 echo "====================================================="
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 check_rows () {

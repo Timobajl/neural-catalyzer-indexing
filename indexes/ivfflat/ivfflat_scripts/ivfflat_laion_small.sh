@@ -12,12 +12,14 @@ PAIRS=(
     "128 0.001"
 )
 
+REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
+
 # Full 100M exports at lambda*.
-LAION_DATA="/storage/brno2/home/martykant/data/laion"
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
+LAION_DATA="$DATA_DIR/laion"
+LAION_ORIG="$DATA_DIR/laion/original/"
 LAION_N=102144212
 
-REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
 CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 
 SCRIPT_DIR="$REPO_DIR/indexes/ivfflat"
@@ -47,7 +49,7 @@ echo "Copy laion original gt"
 mkdir -p "$TARGET_ORIG"
 cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/gt.npy"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 for pair in "${PAIRS[@]}"; do

@@ -5,8 +5,10 @@
 
 set -euo pipefail
 
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
+
+LAION_ORIG="$DATA_DIR/laion/original/"
 CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 
 SCRIPT_DIR="$REPO_DIR/indexes/lmi"
@@ -35,7 +37,7 @@ echo "Copy laion original"
 cp -r "$LAION_ORIG" "$TARGET_ORIG"
 echo "Copy time: $(($(date +"%s") - START))s"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 echo "Running LMI with laion original"

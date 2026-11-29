@@ -9,10 +9,11 @@ N_CLUSTERS_VALUES=${N_CLUSTERS_VALUES:-100}
 NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5}
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/laion"}
 
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
+LAION_ORIG="$DATA_DIR/laion/original/"
 CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 
 TARGET_ORIG="$SCRATCHDIR/original"
@@ -37,7 +38,7 @@ echo "====================================================="
 echo "Copy laion original"
 cp -r "$LAION_ORIG" "$TARGET_ORIG"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 /usr/bin/time -v python -u nlsh_index.py \

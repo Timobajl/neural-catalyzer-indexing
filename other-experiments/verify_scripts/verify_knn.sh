@@ -6,9 +6,10 @@
 set -euo pipefail
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 OUTPUT_DIR="$REPO_DIR/results/knn_equivalence"
-DATA="/storage/brno2/home/martykant/data"
+DATA="$DATA_DIR"
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
 export MKL_NUM_THREADS=$PBS_NUM_PPN
@@ -26,7 +27,7 @@ echo "Job start: $(date)"
 echo "Host: $(hostname)"
 echo "====================================================="
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 # utils.py of NeuralLSH reads 'config' from the working directory
 cd "$SCRIPT_DIR"
 export PYTHONPATH="$SCRIPT_DIR"

@@ -5,10 +5,12 @@
 
 set -euo pipefail
 
-LAION768="/storage/brno2/home/martykant/data/laion/catalyzer_d768_l0.0005/"
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
+
+LAION768="$DATA_DIR/laion/catalyzer_d768_l0.0005/"
+LAION_ORIG="$DATA_DIR/laion/original/"
+
 SCRIPT_DIR="$REPO_DIR/indexes/hnsw"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/hnsw/laion"}
 
@@ -39,7 +41,7 @@ echo "Copy original gt"
 mkdir -p "$TARGET_ORIG"
 cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 echo "Running HNSW with laion 768D"

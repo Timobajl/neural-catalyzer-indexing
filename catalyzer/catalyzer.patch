@@ -44,10 +44,10 @@ index 013202f..3ba737e 100644
 +    print("Encoding + evaluation time: %.2f seconds" % (end - start))
 diff --git a/export_scripts/export_run.sh b/export_scripts/export_run.sh
 new file mode 100644
-index 0000000..87dac8a
+index 0000000..2085331
 --- /dev/null
 +++ b/export_scripts/export_run.sh
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,141 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=8:mem=12gb:scratch_local=20gb:cluster=galdor
 +#PBS -l walltime=01:00:00
@@ -103,11 +103,13 @@ index 0000000..87dac8a
 +
 +CKPT_BASE="checkpoints"
 +
-+BIGANN_DIR="/storage/brno2/home/martykant/datasets/bigann"
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
++
++BIGANN_DIR="$DATASETS_DIR/bigann"
 +SCRIPT_DIR="$REPO_DIR/catalyzer"
 +DEVICE="auto"
-+OUTPUT_DIR=${OUTPUT_DIR:-"/storage/brno2/home/martykant/data"}
++OUTPUT_DIR=${OUTPUT_DIR:-"$DATA_DIR"}
 +
 +export OMP_NUM_THREADS=$PBS_NUM_PPN
 +export MKL_NUM_THREADS=$PBS_NUM_PPN
@@ -142,7 +144,7 @@ index 0000000..87dac8a
 +head -c $BYTES $BIGANN_DIR/bigann_base.bvecs > $SCRATCHDIR/bigann_base.bvecs
 +
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd $SCRIPT_DIR
 +
 +for pair in "${PAIRS[@]}"; do
@@ -189,10 +191,10 @@ index 0000000..87dac8a
 +clean_scratch
 diff --git a/export_scripts/export_run_deep.sh b/export_scripts/export_run_deep.sh
 new file mode 100644
-index 0000000..6beb51c
+index 0000000..a495f11
 --- /dev/null
 +++ b/export_scripts/export_run_deep.sh
-@@ -0,0 +1,129 @@
+@@ -0,0 +1,131 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=8:mem=20gb:scratch_local=20gb:cluster=galdor
 +#PBS -l walltime=04:00:00
@@ -239,11 +241,13 @@ index 0000000..6beb51c
 +)
 +
 +CKPT_BASE="checkpoints"
-+DEEP1B_DIR="/storage/brno2/home/martykant/datasets/deep1b"
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
++
++DEEP1B_DIR="$DATASETS_DIR/deep1b"
 +SCRIPT_DIR="$REPO_DIR/catalyzer"
 +DEVICE="auto"
-+OUTPUT_DIR=${OUTPUT_DIR:-"/storage/brno2/home/martykant/data"}
++OUTPUT_DIR=${OUTPUT_DIR:-"$DATA_DIR"}
 +
 +export OMP_NUM_THREADS=$PBS_NUM_PPN
 +export MKL_NUM_THREADS=$PBS_NUM_PPN
@@ -278,7 +282,7 @@ index 0000000..6beb51c
 +COPY_TIME=$((COPY_END - COPY_START))
 +echo "Data copying finished in $COPY_TIME seconds."
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd $SCRIPT_DIR
 +
 +for pair in "${PAIRS[@]}"; do
@@ -325,12 +329,12 @@ index 0000000..6beb51c
 \ No newline at end of file
 diff --git a/export_scripts/export_run_laion.sh b/export_scripts/export_run_laion.sh
 new file mode 100644
-index 0000000..c161790
+index 0000000..cb631cf
 --- /dev/null
 +++ b/export_scripts/export_run_laion.sh
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,134 @@
 +#!/bin/bash
-+#PBS -l select=1:ncpus=10:mem=38gb:scratch_ssd=370gb
++#PBS -l select=1:ncpus=8:mem=38gb:scratch_ssd=370gb:cluster=galdor
 +#PBS -l walltime=10:00:00
 +# Usage: qsub export_scripts/export_run_laion.sh
 +
@@ -383,11 +387,12 @@ index 0000000..c161790
 +)
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +CKPT_BASE="$REPO_DIR/catalyzer/checkpoints"
-+LAION_DIR="/storage/brno2/home/martykant/datasets/laion"
++LAION_DIR="$DATASETS_DIR/laion"
 +SCRIPT_DIR="$REPO_DIR/catalyzer"
 +DEVICE="auto"
-+OUTPUT_DIR=${OUTPUT_DIR:-"/storage/brno2/home/martykant/data"}
++OUTPUT_DIR=${OUTPUT_DIR:-"$DATA_DIR"}
 +
 +export OMP_NUM_THREADS=$PBS_NUM_PPN
 +export MKL_NUM_THREADS=$PBS_NUM_PPN
@@ -418,7 +423,7 @@ index 0000000..c161790
 +COPY_TIME=$((COPY_END - COPY_START))
 +echo "Data copying finished in $COPY_TIME seconds."
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd $SCRIPT_DIR
 +
 +for pair in "${PAIRS[@]}"; do
@@ -1075,19 +1080,20 @@ index 654988a..eb82937 100644
 +        return load_laion(device, size, test, **kwargs)
 diff --git a/reproduce_metacentrum.sh b/reproduce_metacentrum.sh
 new file mode 100644
-index 0000000..39ea829
+index 0000000..3ded635
 --- /dev/null
 +++ b/reproduce_metacentrum.sh
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,72 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=32:mem=20gb:scratch_ssd=30gb:cluster=halmir
 +#PBS -l walltime=1:00:00
 +# Usage: qsub reproduce_metacentrum.sh
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/catalyzer"
-+BIGANN_DIR="/storage/brno2/home/martykant/datasets/bigann"
-+DEEP1B_DIR="/storage/brno2/home/martykant/datasets/deep1b"
++BIGANN_DIR="$DATASETS_DIR/bigann"
++DEEP1B_DIR="$DATASETS_DIR/deep1b"
 +LOG_FILE="$SCRIPT_DIR/reproduce_interactive.log"
 +BYTES=1320000000  # first 10 M vectors (132 B each)
 +export BIGANN_PATH="$SCRATCHDIR/bigann"
@@ -1135,7 +1141,7 @@ index 0000000..39ea829
 +COPY_TIME=$((COPY_END - COPY_START))
 +echo "Data copying finished in $COPY_TIME seconds."
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +
 +
 +echo "Writing the reproduction output to $LOG_FILE"
@@ -1174,10 +1180,10 @@ index c475545..79d70ae 100644
  
 diff --git a/train_scripts/model_train.sh b/train_scripts/model_train.sh
 new file mode 100644
-index 0000000..14c3cb6
+index 0000000..91cfd29
 --- /dev/null
 +++ b/train_scripts/model_train.sh
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,68 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=1:ngpus=1:mem=14gb:scratch_ssd=25gb:cluster=galdor
 +#PBS -l walltime=02:00:00
@@ -1187,8 +1193,9 @@ index 0000000..14c3cb6
 +LAMBDA=${LAMBDA:-0.01}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/catalyzer"
-+BIGANN_DIR="/storage/brno2/home/martykant/datasets/bigann"
++BIGANN_DIR="$DATASETS_DIR/bigann"
 +TARGET_DIR="$SCRIPT_DIR/checkpoints/bigann${DOUT}/${LAMBDA}"
 +
 +mkdir -p "$TARGET_DIR"
@@ -1222,7 +1229,7 @@ index 0000000..14c3cb6
 +COPY_TIME=$((COPY_END - COPY_START))
 +echo "Data copying finished in $COPY_TIME seconds."
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd $SCRIPT_DIR
 +
 +
@@ -1247,10 +1254,10 @@ index 0000000..14c3cb6
 +clean_scratch
 diff --git a/train_scripts/model_train_300.sh b/train_scripts/model_train_300.sh
 new file mode 100644
-index 0000000..4583f0c
+index 0000000..362ab19
 --- /dev/null
 +++ b/train_scripts/model_train_300.sh
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,87 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=1:ngpus=1:mem=14gb:scratch_ssd=25gb:cluster=galdor
 +#PBS -l walltime=04:00:00
@@ -1266,10 +1273,11 @@ index 0000000..4583f0c
 +LR_SCHEDULE="0.1,0.1,0.1,0.1,0.05,0.05,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01"
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/catalyzer"
-+BIGANN_DIR="/storage/brno2/home/martykant/datasets/bigann"
++BIGANN_DIR="$DATASETS_DIR/bigann"
 +TARGET_DIR="$SCRIPT_DIR/checkpoints_300/bigann${DOUT}/${LAMBDA}"
-+DATA="/storage/brno2/home/martykant/data/bigann/original"
++DATA="$DATA_DIR/bigann/original"
 +
 +mkdir -p "$TARGET_DIR"
 +
@@ -1302,7 +1310,7 @@ index 0000000..4583f0c
 +COPY_TIME=$((COPY_END - COPY_START))
 +echo "Data copying finished in $COPY_TIME seconds."
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd $SCRIPT_DIR
 +export PYTHONPATH="$REPO_DIR/catalyzer"
 +
@@ -1339,10 +1347,10 @@ index 0000000..4583f0c
 +clean_scratch
 diff --git a/train_scripts/model_train_deep.sh b/train_scripts/model_train_deep.sh
 new file mode 100644
-index 0000000..22c7841
+index 0000000..bd0f23b
 --- /dev/null
 +++ b/train_scripts/model_train_deep.sh
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,73 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=1:ngpus=1:mem=24gb:scratch_ssd=25gb:cluster=galdor
 +#PBS -l walltime=04:00:00
@@ -1352,8 +1360,9 @@ index 0000000..22c7841
 +LAMBDA=${LAMBDA:-0.01}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/catalyzer"
-+DEEP1B_DIR="/storage/brno2/home/martykant/datasets/deep1b"
++DEEP1B_DIR="$DATASETS_DIR/deep1b"
 +TARGET_DIR="$SCRIPT_DIR/checkpoints/deep1b${DOUT}/${LAMBDA}"
 +
 +mkdir -p "$TARGET_DIR"
@@ -1391,7 +1400,7 @@ index 0000000..22c7841
 +COPY_TIME=$((COPY_END - COPY_START))
 +echo "Data copying finished in $COPY_TIME seconds."
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd $SCRIPT_DIR
 +
 +
@@ -1417,10 +1426,10 @@ index 0000000..22c7841
 +clean_scratch
 diff --git a/train_scripts/model_train_laion.sh b/train_scripts/model_train_laion.sh
 new file mode 100644
-index 0000000..97d0c8a
+index 0000000..1ce1cf0
 --- /dev/null
 +++ b/train_scripts/model_train_laion.sh
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,70 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=1:ngpus=1:mem=36gb:scratch_ssd=80gb:cluster=galdor
 +#PBS -l walltime=08:00:00
@@ -1430,8 +1439,9 @@ index 0000000..97d0c8a
 +LAMBDA=${LAMBDA:-0.01}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/catalyzer"
-+LAION_DIR="/storage/brno2/home/martykant/datasets/laion"
++LAION_DIR="$DATASETS_DIR/laion"
 +TARGET_DIR="$SCRIPT_DIR/checkpoints/laion${DOUT}/${LAMBDA}"
 +
 +mkdir -p "$TARGET_DIR"
@@ -1467,7 +1477,7 @@ index 0000000..97d0c8a
 +COPY_TIME=$((COPY_END - COPY_START))
 +echo "Data copying finished in $COPY_TIME seconds."
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd $SCRIPT_DIR
 +
 +echo "Start training time: $(date)"

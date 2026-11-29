@@ -116,6 +116,10 @@ if __name__ == "__main__":
         type=str,
         default="30,40,50,60,80,100,150,200,300,400,500,600,800,1000",
     )
+    parser.add_argument(
+        "--batch1-M", type=int, default=None,
+        help="Also time the search one query at a time at this M (search_time_batch1).",
+    )
 
     parser.add_argument("--chunk-size", type=int, default=500_000)
 
@@ -209,6 +213,14 @@ if __name__ == "__main__":
                 r10 = get_recall(I, gt, 10)
                 r30 = get_recall(I, gt, 30)
 
+                # The same queries one at a time, total time like search_time
+                search_time_batch1 = float("nan")
+                if M == args.batch1_M:
+                    t0 = time.time()
+                    for i in range(len(xq)):
+                        index.search(xq[i:i + 1], 30)
+                    search_time_batch1 = time.time() - t0
+
                 print(
                     f"  efSearch={efSearch:4d} | R@1={r1:.4f} R@10={r10:.4f} R@30={r30:.4f}"
                     f" | DistComps={avg_dist_comp:.0f} | {search_time:.3f}s"
@@ -228,6 +240,7 @@ if __name__ == "__main__":
                     "add_time":        add_time,
                     "search_time":     search_time,
                     "dist_computations": avg_dist_comp,
+                    "search_time_batch1": search_time_batch1,
                 })
 
             out_path = os.path.join(args.output_dir, f"hnsw_results_{args.label}.csv")

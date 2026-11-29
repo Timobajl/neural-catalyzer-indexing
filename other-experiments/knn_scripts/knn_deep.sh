@@ -42,9 +42,10 @@ PAIRS=(
 )
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/knn/deep1b"}
 
-DEEP1B_ORIG="/storage/brno2/home/martykant/data/deep1b/original/"
+DEEP1B_ORIG="$DATA_DIR/deep1b/original/"
 TARGET_ORIG="$SCRATCHDIR/original"
 SCRIPT_DIR="$REPO_DIR/other-experiments"
 
@@ -70,7 +71,7 @@ cp -r "$DEEP1B_ORIG" "$TARGET_ORIG"
 
 cd $SCRIPT_DIR
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 
 echo "Running Exact k-NN with deep1b_original"
 /usr/bin/time -v python -u knn.py \
@@ -90,7 +91,7 @@ for pair in "${PAIRS[@]}"; do
     echo "====================================================="
 
     LAMBDA_LABEL="${LAMBDA//./_}"
-    CAT="/storage/brno2/home/martykant/data/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
+    CAT="$DATA_DIR/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
     TARGET="${SCRATCHDIR}/${DIM}_${LAMBDA_LABEL}"
 
     echo "Copy deep1b ${DIM} for lambda ${LAMBDA}"

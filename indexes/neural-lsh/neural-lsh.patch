@@ -1638,10 +1638,10 @@ index 0000000..5eb6689
 +    main()
 diff --git a/nlsh_scripts/nlsh_bigann_128.sh b/nlsh_scripts/nlsh_bigann_128.sh
 new file mode 100644
-index 0000000..ca66064
+index 0000000..59f663e
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_bigann_128.sh
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=32gb:scratch_ssd=15gb:cluster=halmir
 +#PBS -l walltime=12:00:00
@@ -1657,11 +1657,12 @@ index 0000000..ca66064
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/bigann"}
 +
-+ORIG="/storage/brno2/home/martykant/data/bigann/original/"
-+DATA="/storage/brno2/home/martykant/data/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
++ORIG="$DATA_DIR/bigann/original/"
++DATA="$DATA_DIR/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
 +TARGET="$SCRATCHDIR/bigann${DIM}"
@@ -1689,7 +1690,7 @@ index 0000000..ca66064
 +echo "Copy bigann original"
 +cp -r "$ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +for NC in "${N_CLUSTERS_LIST[@]}"; do
@@ -1714,10 +1715,10 @@ index 0000000..ca66064
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_bigann_16.sh b/nlsh_scripts/nlsh_bigann_16.sh
 new file mode 100644
-index 0000000..d11e616
+index 0000000..47765e7
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_bigann_16.sh
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=24gb:scratch_ssd=15gb:cluster=halmir
 +#PBS -l walltime=12:00:00
@@ -1733,11 +1734,12 @@ index 0000000..d11e616
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/bigann"}
 +
-+ORIG="/storage/brno2/home/martykant/data/bigann/original/"
-+DATA="/storage/brno2/home/martykant/data/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
++ORIG="$DATA_DIR/bigann/original/"
++DATA="$DATA_DIR/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
 +TARGET="$SCRATCHDIR/bigann${DIM}"
@@ -1765,7 +1767,7 @@ index 0000000..d11e616
 +echo "Copy bigann original"
 +cp -r "$ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +for NC in "${N_CLUSTERS_LIST[@]}"; do
@@ -1790,10 +1792,10 @@ index 0000000..d11e616
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_bigann_32.sh b/nlsh_scripts/nlsh_bigann_32.sh
 new file mode 100644
-index 0000000..9fe218f
+index 0000000..9141860
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_bigann_32.sh
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=24gb:scratch_ssd=15gb:cluster=halmir
 +#PBS -l walltime=12:00:00
@@ -1809,11 +1811,12 @@ index 0000000..9fe218f
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/bigann"}
 +
-+ORIG="/storage/brno2/home/martykant/data/bigann/original/"
-+DATA="/storage/brno2/home/martykant/data/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
++ORIG="$DATA_DIR/bigann/original/"
++DATA="$DATA_DIR/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
 +TARGET="$SCRATCHDIR/bigann${DIM}"
@@ -1841,7 +1844,7 @@ index 0000000..9fe218f
 +echo "Copy bigann original"
 +cp -r "$ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +for NC in "${N_CLUSTERS_LIST[@]}"; do
@@ -1866,10 +1869,10 @@ index 0000000..9fe218f
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_bigann_64.sh b/nlsh_scripts/nlsh_bigann_64.sh
 new file mode 100644
-index 0000000..3aac5a0
+index 0000000..497c2e4
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_bigann_64.sh
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=24gb:scratch_ssd=15gb:cluster=halmir
 +#PBS -l walltime=12:00:00
@@ -1885,11 +1888,12 @@ index 0000000..3aac5a0
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/bigann"}
 +
-+ORIG="/storage/brno2/home/martykant/data/bigann/original/"
-+DATA="/storage/brno2/home/martykant/data/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
++ORIG="$DATA_DIR/bigann/original/"
++DATA="$DATA_DIR/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
 +TARGET="$SCRATCHDIR/bigann${DIM}"
@@ -1917,7 +1921,7 @@ index 0000000..3aac5a0
 +echo "Copy bigann original"
 +cp -r "$ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +for NC in "${N_CLUSTERS_LIST[@]}"; do
@@ -1942,10 +1946,10 @@ index 0000000..3aac5a0
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_bigann_orig.sh b/nlsh_scripts/nlsh_bigann_orig.sh
 new file mode 100644
-index 0000000..7e78fbf
+index 0000000..a7d8ad2
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_bigann_orig.sh
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,61 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=32gb:scratch_ssd=15gb:cluster=halmir
 +#PBS -l walltime=12:00:00
@@ -1957,10 +1961,11 @@ index 0000000..7e78fbf
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/bigann"}
 +
-+ORIG="/storage/brno2/home/martykant/data/bigann/original/"
++ORIG="$DATA_DIR/bigann/original/"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
 +WORK_DIR="$SCRATCHDIR/nlsh_work"
@@ -1984,7 +1989,7 @@ index 0000000..7e78fbf
 +echo "Copy bigann original"
 +cp -r "$ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +for NC in "${N_CLUSTERS_LIST[@]}"; do
@@ -2008,10 +2013,10 @@ index 0000000..7e78fbf
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_deep_16.sh b/nlsh_scripts/nlsh_deep_16.sh
 new file mode 100644
-index 0000000..e0c16ed
+index 0000000..2815abd
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_deep_16.sh
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=24gb:scratch_ssd=15gb:cluster=halmir
 +#PBS -l walltime=16:00:00
@@ -2027,11 +2032,12 @@ index 0000000..e0c16ed
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/deep1b"}
 +
-+ORIG="/storage/brno2/home/martykant/data/deep1b/original/"
-+DATA="/storage/brno2/home/martykant/data/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
++ORIG="$DATA_DIR/deep1b/original/"
++DATA="$DATA_DIR/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
 +TARGET="$SCRATCHDIR/deep${DIM}"
@@ -2059,7 +2065,7 @@ index 0000000..e0c16ed
 +echo "Copy deep original"
 +cp -r "$ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +for NC in "${N_CLUSTERS_LIST[@]}"; do
@@ -2084,10 +2090,10 @@ index 0000000..e0c16ed
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_deep_32.sh b/nlsh_scripts/nlsh_deep_32.sh
 new file mode 100644
-index 0000000..082f9b9
+index 0000000..631956c
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_deep_32.sh
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=24gb:scratch_ssd=15gb:cluster=halmir
 +#PBS -l walltime=16:00:00
@@ -2103,11 +2109,12 @@ index 0000000..082f9b9
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/deep1b"}
 +
-+ORIG="/storage/brno2/home/martykant/data/deep1b/original/"
-+DATA="/storage/brno2/home/martykant/data/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
++ORIG="$DATA_DIR/deep1b/original/"
++DATA="$DATA_DIR/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
 +TARGET="$SCRATCHDIR/deep${DIM}"
@@ -2135,7 +2142,7 @@ index 0000000..082f9b9
 +echo "Copy deep original"
 +cp -r "$ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +for NC in "${N_CLUSTERS_LIST[@]}"; do
@@ -2160,10 +2167,10 @@ index 0000000..082f9b9
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_deep_64.sh b/nlsh_scripts/nlsh_deep_64.sh
 new file mode 100644
-index 0000000..0f82084
+index 0000000..7460a16
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_deep_64.sh
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=24gb:scratch_ssd=15gb:cluster=halmir
 +#PBS -l walltime=16:00:00
@@ -2179,11 +2186,12 @@ index 0000000..0f82084
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/deep1b"}
 +
-+ORIG="/storage/brno2/home/martykant/data/deep1b/original/"
-+DATA="/storage/brno2/home/martykant/data/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
++ORIG="$DATA_DIR/deep1b/original/"
++DATA="$DATA_DIR/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
 +TARGET="$SCRATCHDIR/deep${DIM}"
@@ -2211,7 +2219,7 @@ index 0000000..0f82084
 +echo "Copy deep original"
 +cp -r "$ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +for NC in "${N_CLUSTERS_LIST[@]}"; do
@@ -2236,10 +2244,10 @@ index 0000000..0f82084
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_deep_96.sh b/nlsh_scripts/nlsh_deep_96.sh
 new file mode 100644
-index 0000000..f7025b0
+index 0000000..c8ea525
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_deep_96.sh
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=36gb:scratch_ssd=15gb:cluster=halmir
 +#PBS -l walltime=16:00:00
@@ -2255,11 +2263,12 @@ index 0000000..f7025b0
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/deep1b"}
 +
-+ORIG="/storage/brno2/home/martykant/data/deep1b/original/"
-+DATA="/storage/brno2/home/martykant/data/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
++ORIG="$DATA_DIR/deep1b/original/"
++DATA="$DATA_DIR/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
 +TARGET="$SCRATCHDIR/deep${DIM}"
@@ -2287,7 +2296,7 @@ index 0000000..f7025b0
 +echo "Copy deep original"
 +cp -r "$ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +for NC in "${N_CLUSTERS_LIST[@]}"; do
@@ -2312,10 +2321,10 @@ index 0000000..f7025b0
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_deep_orig.sh b/nlsh_scripts/nlsh_deep_orig.sh
 new file mode 100644
-index 0000000..f93e837
+index 0000000..36a6d67
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_deep_orig.sh
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,61 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=36gb:scratch_ssd=15gb:cluster=halmir
 +#PBS -l walltime=16:00:00
@@ -2327,10 +2336,11 @@ index 0000000..f93e837
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/deep1b"}
 +
-+ORIG="/storage/brno2/home/martykant/data/deep1b/original/"
++ORIG="$DATA_DIR/deep1b/original/"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
 +WORK_DIR="$SCRATCHDIR/nlsh_work"
@@ -2354,7 +2364,7 @@ index 0000000..f93e837
 +echo "Copy deep original"
 +cp -r "$ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +for NC in "${N_CLUSTERS_LIST[@]}"; do
@@ -2378,10 +2388,10 @@ index 0000000..f93e837
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_laion_128.sh b/nlsh_scripts/nlsh_laion_128.sh
 new file mode 100644
-index 0000000..d81c405
+index 0000000..8f4ab8a
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_laion_128.sh
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,73 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=64gb:scratch_ssd=50gb
 +#PBS -l walltime=24:00:00
@@ -2397,11 +2407,12 @@ index 0000000..d81c405
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/laion"}
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-+LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
++LAION_ORIG="$DATA_DIR/laion/original/"
++LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
@@ -2432,7 +2443,7 @@ index 0000000..d81c405
 +mkdir -p "$TARGET_ORIG"
 +cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +/usr/bin/time -v python -u nlsh_index.py \
@@ -2456,10 +2467,10 @@ index 0000000..d81c405
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_laion_16.sh b/nlsh_scripts/nlsh_laion_16.sh
 new file mode 100644
-index 0000000..29cb50d
+index 0000000..fb5ccea
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_laion_16.sh
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,73 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=48gb:scratch_ssd=50gb
 +#PBS -l walltime=24:00:00
@@ -2475,11 +2486,12 @@ index 0000000..29cb50d
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/laion"}
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-+LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
++LAION_ORIG="$DATA_DIR/laion/original/"
++LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
@@ -2510,7 +2522,7 @@ index 0000000..29cb50d
 +mkdir -p "$TARGET_ORIG"
 +cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +/usr/bin/time -v python -u nlsh_index.py \
@@ -2534,10 +2546,10 @@ index 0000000..29cb50d
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_laion_32.sh b/nlsh_scripts/nlsh_laion_32.sh
 new file mode 100644
-index 0000000..c719abd
+index 0000000..6a25df8
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_laion_32.sh
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,73 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=48gb:scratch_ssd=50gb
 +#PBS -l walltime=24:00:00
@@ -2553,11 +2565,12 @@ index 0000000..c719abd
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/laion"}
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-+LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
++LAION_ORIG="$DATA_DIR/laion/original/"
++LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
@@ -2588,7 +2601,7 @@ index 0000000..c719abd
 +mkdir -p "$TARGET_ORIG"
 +cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +/usr/bin/time -v python -u nlsh_index.py \
@@ -2612,10 +2625,10 @@ index 0000000..c719abd
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_laion_64.sh b/nlsh_scripts/nlsh_laion_64.sh
 new file mode 100644
-index 0000000..116e100
+index 0000000..c728c75
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_laion_64.sh
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,73 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=48gb:scratch_ssd=50gb
 +#PBS -l walltime=24:00:00
@@ -2631,11 +2644,12 @@ index 0000000..116e100
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6,7,8}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/laion"}
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-+LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
++LAION_ORIG="$DATA_DIR/laion/original/"
++LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
@@ -2666,7 +2680,7 @@ index 0000000..116e100
 +mkdir -p "$TARGET_ORIG"
 +cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +/usr/bin/time -v python -u nlsh_index.py \
@@ -2690,10 +2704,10 @@ index 0000000..116e100
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_laion_768.sh b/nlsh_scripts/nlsh_laion_768.sh
 new file mode 100644
-index 0000000..79d2ea1
+index 0000000..5540b38
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_laion_768.sh
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,73 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=240gb:scratch_ssd=370gb
 +#PBS -l walltime=48:00:00
@@ -2709,11 +2723,12 @@ index 0000000..79d2ea1
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5,6}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/laion"}
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-+LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
++LAION_ORIG="$DATA_DIR/laion/original/"
++LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
@@ -2744,7 +2759,7 @@ index 0000000..79d2ea1
 +mkdir -p "$TARGET_ORIG"
 +cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +/usr/bin/time -v python -u nlsh_index.py \
@@ -2768,10 +2783,10 @@ index 0000000..79d2ea1
 +clean_scratch
 diff --git a/nlsh_scripts/nlsh_laion_orig.sh b/nlsh_scripts/nlsh_laion_orig.sh
 new file mode 100644
-index 0000000..c9d273e
+index 0000000..af00b3c
 --- /dev/null
 +++ b/nlsh_scripts/nlsh_laion_orig.sh
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,62 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=16:mem=240gb:scratch_ssd=200gb
 +#PBS -l walltime=48:00:00
@@ -2783,10 +2798,11 @@ index 0000000..c9d273e
 +NPROBE_VALUES=${NPROBE_VALUES:-1,2,3,4,5}
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/neural-lsh"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/nlsh/laion"}
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
++LAION_ORIG="$DATA_DIR/laion/original/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +TARGET_ORIG="$SCRATCHDIR/original"
@@ -2811,7 +2827,7 @@ index 0000000..c9d273e
 +echo "Copy laion original"
 +cp -r "$LAION_ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +/usr/bin/time -v python -u nlsh_index.py \

@@ -6,8 +6,9 @@
 set -euo pipefail
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/other-experiments"
-DATA="/storage/brno2/home/martykant/data"
+DATA="$DATA_DIR"
 RESULTS="$REPO_DIR/results/knn"
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
@@ -25,7 +26,7 @@ echo "Job start: $(date)"
 echo "Host: $(hostname)"
 echo "====================================================="
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 export PYTHONPATH="$REPO_DIR/catalyzer"
 

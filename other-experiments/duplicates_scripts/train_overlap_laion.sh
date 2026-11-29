@@ -6,10 +6,11 @@
 set -euo pipefail
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/other-experiments"
 OUTPUT_DIR="$REPO_DIR/results/duplicates/laion"
-XB="/storage/brno2/home/martykant/data/laion/original/xb.npy"
-H5="/storage/brno2/home/martykant/datasets/laion/laion2B-en-clip768v2-n=10M.h5"
+XB="$DATA_DIR/laion/original/xb.npy"
+H5="$DATASETS_DIR/laion/laion2B-en-clip768v2-n=10M.h5"
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
 export MKL_NUM_THREADS=$PBS_NUM_PPN
@@ -31,7 +32,7 @@ echo "Copy laion base and 10M file"
 cp "$XB" "$SCRATCHDIR/xb.npy"
 cp "$H5" "$SCRATCHDIR/10M.h5"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 /usr/bin/time -v python -u check_train_overlap.py \

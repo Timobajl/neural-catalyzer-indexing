@@ -712,10 +712,10 @@ index 0000000..d848015
 +    print("\nDone.")
 diff --git a/lmi_scripts/lmi_bigann.sh b/lmi_scripts/lmi_bigann.sh
 new file mode 100644
-index 0000000..66e03f9
+index 0000000..d2db245
 --- /dev/null
 +++ b/lmi_scripts/lmi_bigann.sh
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,81 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=32:mem=16gb:scratch_ssd=5gb:cluster=halmir
 +#PBS -l walltime=08:00:00
@@ -731,10 +731,11 @@ index 0000000..66e03f9
 +)
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/lmi"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/lmi/bigann"}
 +
-+BIGANN_ORIG="/storage/brno2/home/martykant/data/bigann/original/"
++BIGANN_ORIG="$DATA_DIR/bigann/original/"
 +TARGET_ORIG="$SCRATCHDIR/original"
 +
 +export OMP_NUM_THREADS=$PBS_NUM_PPN
@@ -756,7 +757,7 @@ index 0000000..66e03f9
 +echo "Copy bigann original"
 +cp -r "$BIGANN_ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd $SCRIPT_DIR
 +
 +echo "Running LMI with bigann_original"
@@ -776,7 +777,7 @@ index 0000000..66e03f9
 +    echo "====================================================="
 +
 +    LAMBDA_LABEL="${LAMBDA//./_}"
-+    BIGANN="/storage/brno2/home/martykant/data/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
++    BIGANN="$DATA_DIR/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
 +    TARGET="$SCRATCHDIR/${DIM}_${LAMBDA_LABEL}"
 +
 +    echo "Copy bigann $DIM for lambda $LAMBDA"
@@ -798,10 +799,10 @@ index 0000000..66e03f9
 +clean_scratch
 diff --git a/lmi_scripts/lmi_deep.sh b/lmi_scripts/lmi_deep.sh
 new file mode 100644
-index 0000000..c6342ee
+index 0000000..ca9f696
 --- /dev/null
 +++ b/lmi_scripts/lmi_deep.sh
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,81 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=32:mem=16gb:scratch_ssd=5gb:cluster=halmir
 +#PBS -l walltime=08:00:00
@@ -817,10 +818,11 @@ index 0000000..c6342ee
 +)
 +
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
 +SCRIPT_DIR="$REPO_DIR/indexes/lmi"
 +OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/lmi/deep1b"}
 +
-+DEEP_ORIG="/storage/brno2/home/martykant/data/deep1b/original/"
++DEEP_ORIG="$DATA_DIR/deep1b/original/"
 +TARGET_ORIG="$SCRATCHDIR/original"
 +
 +export OMP_NUM_THREADS=$PBS_NUM_PPN
@@ -842,7 +844,7 @@ index 0000000..c6342ee
 +echo "Copy deep1b original"
 +cp -r "$DEEP_ORIG" "$TARGET_ORIG"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd $SCRIPT_DIR
 +
 +echo "Running LMI with deep1b_original"
@@ -862,7 +864,7 @@ index 0000000..c6342ee
 +    echo "====================================================="
 +
 +    LAMBDA_LABEL="${LAMBDA//./_}"
-+    DEEP="/storage/brno2/home/martykant/data/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
++    DEEP="$DATA_DIR/deep1b/catalyzer_d${DIM}_l${LAMBDA}/"
 +    TARGET="$SCRATCHDIR/${DIM}_${LAMBDA_LABEL}"
 +
 +    echo "Copy deep1b $DIM for lambda $LAMBDA"
@@ -884,10 +886,10 @@ index 0000000..c6342ee
 +clean_scratch
 diff --git a/lmi_scripts/lmi_laion_128.sh b/lmi_scripts/lmi_laion_128.sh
 new file mode 100644
-index 0000000..c07af91
+index 0000000..93f49a4
 --- /dev/null
 +++ b/lmi_scripts/lmi_laion_128.sh
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,66 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=32:mem=128gb:scratch_ssd=50gb
 +#PBS -l walltime=12:00:00
@@ -899,11 +901,13 @@ index 0000000..c07af91
 +LAMBDA="0.001"
 +LAMBDA_LABEL="${LAMBDA//./_}"
 +
-+LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
++REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
++
++LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 +TARGET="$SCRATCHDIR/${DIM}_${LAMBDA_LABEL}"
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-+REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++LAION_ORIG="$DATA_DIR/laion/original/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +SCRIPT_DIR="$REPO_DIR/indexes/lmi"
@@ -937,7 +941,7 @@ index 0000000..c07af91
 +mkdir -p "$TARGET_ORIG"
 +cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +echo "Running LMI with laion${DIM} (lambda ${LAMBDA})"
@@ -954,10 +958,10 @@ index 0000000..c07af91
 +clean_scratch
 diff --git a/lmi_scripts/lmi_laion_16.sh b/lmi_scripts/lmi_laion_16.sh
 new file mode 100644
-index 0000000..ad227c8
+index 0000000..f8d3f97
 --- /dev/null
 +++ b/lmi_scripts/lmi_laion_16.sh
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,66 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=32:mem=64gb:scratch_ssd=50gb
 +#PBS -l walltime=12:00:00
@@ -969,11 +973,13 @@ index 0000000..ad227c8
 +LAMBDA="0.1"
 +LAMBDA_LABEL="${LAMBDA//./_}"
 +
-+LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
++REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
++
++LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 +TARGET="$SCRATCHDIR/${DIM}_${LAMBDA_LABEL}"
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-+REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++LAION_ORIG="$DATA_DIR/laion/original/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +SCRIPT_DIR="$REPO_DIR/indexes/lmi"
@@ -1007,7 +1013,7 @@ index 0000000..ad227c8
 +mkdir -p "$TARGET_ORIG"
 +cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +echo "Running LMI with laion${DIM} (lambda ${LAMBDA})"
@@ -1024,10 +1030,10 @@ index 0000000..ad227c8
 +clean_scratch
 diff --git a/lmi_scripts/lmi_laion_32.sh b/lmi_scripts/lmi_laion_32.sh
 new file mode 100644
-index 0000000..99498cc
+index 0000000..b3759e6
 --- /dev/null
 +++ b/lmi_scripts/lmi_laion_32.sh
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,66 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=32:mem=64gb:scratch_ssd=50gb
 +#PBS -l walltime=12:00:00
@@ -1039,11 +1045,13 @@ index 0000000..99498cc
 +LAMBDA="0.001"
 +LAMBDA_LABEL="${LAMBDA//./_}"
 +
-+LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
++REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
++
++LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 +TARGET="$SCRATCHDIR/${DIM}_${LAMBDA_LABEL}"
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-+REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++LAION_ORIG="$DATA_DIR/laion/original/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +SCRIPT_DIR="$REPO_DIR/indexes/lmi"
@@ -1077,7 +1085,7 @@ index 0000000..99498cc
 +mkdir -p "$TARGET_ORIG"
 +cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +echo "Running LMI with laion${DIM} (lambda ${LAMBDA})"
@@ -1094,10 +1102,10 @@ index 0000000..99498cc
 +clean_scratch
 diff --git a/lmi_scripts/lmi_laion_64.sh b/lmi_scripts/lmi_laion_64.sh
 new file mode 100644
-index 0000000..fcdc90e
+index 0000000..2a41480
 --- /dev/null
 +++ b/lmi_scripts/lmi_laion_64.sh
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,66 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=32:mem=96gb:scratch_ssd=50gb
 +#PBS -l walltime=12:00:00
@@ -1109,11 +1117,13 @@ index 0000000..fcdc90e
 +LAMBDA="0.0002"
 +LAMBDA_LABEL="${LAMBDA//./_}"
 +
-+LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
++REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
++
++LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 +TARGET="$SCRATCHDIR/${DIM}_${LAMBDA_LABEL}"
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-+REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++LAION_ORIG="$DATA_DIR/laion/original/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +SCRIPT_DIR="$REPO_DIR/indexes/lmi"
@@ -1147,7 +1157,7 @@ index 0000000..fcdc90e
 +mkdir -p "$TARGET_ORIG"
 +cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +echo "Running LMI with laion${DIM} (lambda ${LAMBDA})"
@@ -1164,10 +1174,10 @@ index 0000000..fcdc90e
 +clean_scratch
 diff --git a/lmi_scripts/lmi_laion_768.sh b/lmi_scripts/lmi_laion_768.sh
 new file mode 100644
-index 0000000..7ae091a
+index 0000000..c8a13ed
 --- /dev/null
 +++ b/lmi_scripts/lmi_laion_768.sh
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,65 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=32:mem=480gb:scratch_ssd=200gb
 +#PBS -l walltime=24:00:00
@@ -1179,9 +1189,11 @@ index 0000000..7ae091a
 +LAMBDA="0.0005"
 +LAMBDA_LABEL="${LAMBDA//./_}"
 +
-+LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
++
++LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
++LAION_ORIG="$DATA_DIR/laion/original/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +SCRIPT_DIR="$REPO_DIR/indexes/lmi"
@@ -1216,7 +1228,7 @@ index 0000000..7ae091a
 +mkdir -p "$TARGET_ORIG"
 +cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +echo "Running LMI with laion${DIM} (lambda ${LAMBDA})"
@@ -1233,10 +1245,10 @@ index 0000000..7ae091a
 +clean_scratch
 diff --git a/lmi_scripts/lmi_laion_orig.sh b/lmi_scripts/lmi_laion_orig.sh
 new file mode 100644
-index 0000000..ff01f20
+index 0000000..47d0762
 --- /dev/null
 +++ b/lmi_scripts/lmi_laion_orig.sh
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,54 @@
 +#!/bin/bash
 +#PBS -l select=1:ncpus=32:mem=480gb:scratch_ssd=200gb
 +#PBS -l walltime=24:00:00
@@ -1244,8 +1256,10 @@ index 0000000..ff01f20
 +
 +set -euo pipefail
 +
-+LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
 +REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
++
++LAION_ORIG="$DATA_DIR/laion/original/"
 +CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 +
 +SCRIPT_DIR="$REPO_DIR/indexes/lmi"
@@ -1274,7 +1288,7 @@ index 0000000..ff01f20
 +cp -r "$LAION_ORIG" "$TARGET_ORIG"
 +echo "Copy time: $(($(date +"%s") - START))s"
 +
-+mamba activate /storage/brno2/home/martykant/conda_envs/bc
++mamba activate "$CONDA_ENV"
 +cd "$SCRIPT_DIR"
 +
 +echo "Running LMI with laion original"

@@ -67,9 +67,10 @@ def output_dim(space):
     return 0 if space == "original" else int(re.match(r"catalyzer(\d+)_", space).group(1))
 
 
-def load_results(index, ds, pattern):
-    """All rows of the CSVs matching pattern in results/<index>/<ds>/."""
-    folder = RESULTS_ROOT / index / ds
+def load_results(index, ds, pattern, run=None):
+    """All rows of the CSVs matching pattern in results/<index>/<ds>/, or in its subfolder run
+    (a repetition such as run2)."""
+    folder = RESULTS_ROOT / index / ds / (run or "")
     csvs = sorted(folder.glob(pattern))
     if not csvs:
         raise FileNotFoundError(f"no {pattern} in {folder}")

@@ -5,9 +5,11 @@
 
 set -euo pipefail
 
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
-
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
+
+LAION_ORIG="$DATA_DIR/laion/original/"
+
 SCRIPT_DIR="$REPO_DIR/indexes/hnsw"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/hnsw/laion"}
 
@@ -33,7 +35,7 @@ echo "====================================================="
 echo "Copy laion original"
 cp -r "$LAION_ORIG" "$TARGET_ORIG"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 echo "Running HNSW with laion original"

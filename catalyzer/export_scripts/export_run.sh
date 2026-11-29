@@ -53,11 +53,13 @@ PAIRS=(
 
 CKPT_BASE="checkpoints"
 
-BIGANN_DIR="/storage/brno2/home/martykant/datasets/bigann"
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
+
+BIGANN_DIR="$DATASETS_DIR/bigann"
 SCRIPT_DIR="$REPO_DIR/catalyzer"
 DEVICE="auto"
-OUTPUT_DIR=${OUTPUT_DIR:-"/storage/brno2/home/martykant/data"}
+OUTPUT_DIR=${OUTPUT_DIR:-"$DATA_DIR"}
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
 export MKL_NUM_THREADS=$PBS_NUM_PPN
@@ -92,7 +94,7 @@ echo "copying base to scratch"
 head -c $BYTES $BIGANN_DIR/bigann_base.bvecs > $SCRATCHDIR/bigann_base.bvecs
 
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd $SCRIPT_DIR
 
 for pair in "${PAIRS[@]}"; do

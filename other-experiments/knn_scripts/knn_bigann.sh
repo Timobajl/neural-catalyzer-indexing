@@ -54,9 +54,10 @@ PAIRS=(
 )
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/knn/bigann"}
 
-BIGANN_ORIG="/storage/brno2/home/martykant/data/bigann/original/"
+BIGANN_ORIG="$DATA_DIR/bigann/original/"
 TARGET_ORIG="$SCRATCHDIR/original"
 SCRIPT_DIR="$REPO_DIR/other-experiments"
 
@@ -83,7 +84,7 @@ cp -r "$BIGANN_ORIG" "$TARGET_ORIG"
 
 cd $SCRIPT_DIR
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 
 echo "Running Exact k-NN with bigann_original"
 /usr/bin/time -v python -u knn.py \
@@ -127,7 +128,7 @@ for pair in "${PAIRS[@]}"; do
     echo "====================================================="
 
     LAMBDA_LABEL="${LAMBDA//./_}"
-    CAT="/storage/brno2/home/martykant/data/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
+    CAT="$DATA_DIR/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
     TARGET="${SCRATCHDIR}/${DIM}_${LAMBDA_LABEL}"
 
     echo "Copy bigann ${DIM} for lambda ${LAMBDA}"

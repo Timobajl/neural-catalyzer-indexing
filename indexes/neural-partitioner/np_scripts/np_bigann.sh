@@ -13,10 +13,11 @@ PAIRS=(
 )
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/indexes/neural-partitioner"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/np/bigann"}
 
-ORIG="/storage/brno2/home/martykant/data/bigann/original/"
+ORIG="$DATA_DIR/bigann/original/"
 TARGET_ORIG="$SCRATCHDIR/original"
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
@@ -38,7 +39,7 @@ echo "====================================================="
 echo "Copy bigann original"
 cp -r "$ORIG" "$TARGET_ORIG"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 run_np () {
@@ -70,7 +71,7 @@ for pair in "${PAIRS[@]}"; do
     echo "====================================================="
 
     LAMBDA_LABEL="${LAMBDA//./_}"
-    DATA="/storage/brno2/home/martykant/data/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
+    DATA="$DATA_DIR/bigann/catalyzer_d${DIM}_l${LAMBDA}/"
     TARGET="$SCRATCHDIR/${DIM}_${LAMBDA_LABEL}"
 
     echo "Copy bigann $DIM for lambda $LAMBDA"

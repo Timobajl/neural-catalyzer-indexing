@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -l select=1:ncpus=10:mem=38gb:scratch_ssd=370gb
+#PBS -l select=1:ncpus=8:mem=38gb:scratch_ssd=370gb:cluster=galdor
 #PBS -l walltime=10:00:00
 # Usage: qsub export_scripts/export_run_laion.sh
 
@@ -52,11 +52,12 @@ PAIRS=(
 )
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 CKPT_BASE="$REPO_DIR/catalyzer/checkpoints"
-LAION_DIR="/storage/brno2/home/martykant/datasets/laion"
+LAION_DIR="$DATASETS_DIR/laion"
 SCRIPT_DIR="$REPO_DIR/catalyzer"
 DEVICE="auto"
-OUTPUT_DIR=${OUTPUT_DIR:-"/storage/brno2/home/martykant/data"}
+OUTPUT_DIR=${OUTPUT_DIR:-"$DATA_DIR"}
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
 export MKL_NUM_THREADS=$PBS_NUM_PPN
@@ -87,7 +88,7 @@ COPY_END=$(date +%s)
 COPY_TIME=$((COPY_END - COPY_START))
 echo "Data copying finished in $COPY_TIME seconds."
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd $SCRIPT_DIR
 
 for pair in "${PAIRS[@]}"; do

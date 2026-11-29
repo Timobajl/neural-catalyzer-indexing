@@ -6,9 +6,10 @@
 set -euo pipefail
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/other-experiments"
 OUTPUT_DIR="$REPO_DIR/results/duplicates/laion"
-DATA="/storage/brno2/home/martykant/data/laion"
+DATA="$DATA_DIR/laion"
 
 export OMP_NUM_THREADS=$PBS_NUM_PPN
 export MKL_NUM_THREADS=$PBS_NUM_PPN
@@ -29,7 +30,7 @@ echo "====================================================="
 echo "Copy laion original"
 cp "$DATA/original/xb.npy" "$SCRATCHDIR/xb.npy"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 /usr/bin/time -v python -u count_duplicates.py \

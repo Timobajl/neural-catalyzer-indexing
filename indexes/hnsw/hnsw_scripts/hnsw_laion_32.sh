@@ -9,12 +9,14 @@ DIM=32
 LAMBDA="0.001"
 LAMBDA_LABEL="${LAMBDA//./_}"
 
-LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
+REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
+
+LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
 TARGET="$SCRATCHDIR/${DIM}_${LAMBDA_LABEL}"
 
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
+LAION_ORIG="$DATA_DIR/laion/original/"
 
-REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
 SCRIPT_DIR="$REPO_DIR/indexes/hnsw"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/hnsw/laion"}
 
@@ -45,7 +47,7 @@ echo "Copy original gt (shared ground truth)"
 mkdir -p "$TARGET_ORIG"
 cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 echo "Running HNSW with laion${DIM} (lambda ${LAMBDA})"

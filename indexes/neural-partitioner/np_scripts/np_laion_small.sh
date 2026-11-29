@@ -14,10 +14,11 @@ PAIRS=(
 ETA=120
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/indexes/neural-partitioner"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/np/laion"}
 
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
+LAION_ORIG="$DATA_DIR/laion/original/"
 CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 TARGET_ORIG="$SCRATCHDIR/original"
 
@@ -42,7 +43,7 @@ echo "Copy laion original gt"
 mkdir -p "$TARGET_ORIG"
 cp "$LAION_ORIG/gt.npy" "$TARGET_ORIG/gt.npy"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 for pair in "${PAIRS[@]}"; do
@@ -53,7 +54,7 @@ for pair in "${PAIRS[@]}"; do
     echo "====================================================="
 
     LAMBDA_LABEL="${LAMBDA//./_}"
-    LAION="/storage/brno2/home/martykant/data/laion/catalyzer_d${DIM}_l${LAMBDA}/"
+    LAION="$DATA_DIR/laion/catalyzer_d${DIM}_l${LAMBDA}/"
     TARGET="$SCRATCHDIR/${DIM}_${LAMBDA_LABEL}"
 
     echo "Copy laion $DIM for lambda $LAMBDA"

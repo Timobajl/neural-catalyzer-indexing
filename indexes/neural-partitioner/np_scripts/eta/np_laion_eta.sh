@@ -9,10 +9,11 @@ set -euo pipefail
 ETA=${ETA:-120}
 
 REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
+source "$REPO_DIR/config.sh"
 SCRIPT_DIR="$REPO_DIR/indexes/neural-partitioner"
 OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/np/eta"}
 
-LAION_ORIG="/storage/brno2/home/martykant/data/laion/original/"
+LAION_ORIG="$DATA_DIR/laion/original/"
 CONSISTENCY_CACHE="$REPO_DIR/cache/laion_true_neighbors.npz"
 TARGET_ORIG="$SCRATCHDIR/original"
 
@@ -35,7 +36,7 @@ echo "====================================================="
 echo "Copy laion original"
 cp -r "$LAION_ORIG" "$TARGET_ORIG"
 
-mamba activate /storage/brno2/home/martykant/conda_envs/bc
+mamba activate "$CONDA_ENV"
 cd "$SCRIPT_DIR"
 
 /usr/bin/time -v python -u np_index.py \
