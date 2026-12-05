@@ -1,5 +1,5 @@
 diff --git a/task1.py b/lmi_index.py
-index 9291526..d848015 100644
+index 9291526..07bc044 100644
 --- a/task1.py
 +++ b/lmi_index.py
 @@ -1,39 +1,220 @@
@@ -240,11 +240,27 @@ index 9291526..d848015 100644
  
  class LMIDataset(Dataset):
      def __init__(self, X: Tensor, y: Tensor):
-@@ -46,294 +227,453 @@ class LMIDataset(Dataset):
+@@ -46,294 +227,477 @@ class LMIDataset(Dataset):
      def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:
          return self.X[index], self.y[index]
  
--
++class Standardize(torch.nn.Module):
++    """Per-dimension (x - mean) / std of the training sample, computed as sklearn StandardScaler."""
++
++    def __init__(self, dim: int):
++        super().__init__()
++        self.register_buffer("mean", torch.zeros(dim))
++        self.register_buffer("std", torch.ones(dim))
++
++    def fit(self, X: Tensor) -> None:
++        self.mean.copy_(X.mean(0))
++        std = X.std(0, unbiased=False)
++        self.std.copy_(torch.where(std > 0, std, torch.ones_like(std)))
++
++    def forward(self, x: Tensor) -> Tensor:
++        return (x - self.mean) / self.std
++
+ 
  class LMI:
 -    def __init__(self, n_buckets: int, data_dimensionality: int, model: Sequential):
 +    def __init__(
@@ -570,25 +586,39 @@ index 9291526..d848015 100644
 +        inner_threads: int,
 +        model_path: str = None,
 +        assignments_only: bool = False,
++        standardize: bool = False,
      ) -> LMI:
 -        n_data, data_dim = utils.get_dataset_shape(dataset)
 -        X_train = utils.sample_train_subset(dataset, n_data, data_dim, sample_size, chunk_size)
- 
+-
 -        logger.debug(f'Training on {X_train.shape[0]} subset from {n_data} dataset')
 -
 -        y = LMI._run_kmeans(n_buckets, data_dim, X_train)
 -
 -        nn = Sequential(
+-            Linear(data_dim, 512),
+-            ReLU(),
+-            Linear(512, n_buckets),
+-        )
+-
+-        LMI._train_model(nn, X_train, y, epochs, lr)
+-
+-        del X_train
+-        gc.collect()
+-
+-        lmi = LMI(n_buckets, data_dim, nn)
+-
+-        # Store the vectors and their IDs in the corresponding buckets
+-        lmi._create_buckets(dataset, n_data, chunk_size)
+ 
 +        n_data, data_dim = dataset_mmap.shape
 +        storage_dtype = torch_storage_dtype(dataset_mmap.dtype)
 +        print(f"  Bucket storage dtype: {storage_dtype}")
-+        nn_model = Sequential(
-             Linear(data_dim, 512),
-             ReLU(),
-             Linear(512, n_buckets),
-         )
- 
--        LMI._train_model(nn, X_train, y, epochs, lr)
++        layers = [Linear(data_dim, 512), ReLU(), Linear(512, n_buckets)]
++        if standardize:
++            layers.insert(0, Standardize(data_dim))
++        nn_model = Sequential(*layers)
++
 +        if model_path and os.path.exists(model_path):
 +            print(f"  Loading saved model from {model_path}...")
 +            nn_model.load_state_dict(torch.load(model_path, weights_only=True))
@@ -597,23 +627,20 @@ index 9291526..d848015 100644
 +            print("  Loading random training sample into RAM...")
 +            sample_indices = np.sort(np.random.choice(n_data, sample_size, replace=False))
 +            X_train = torch.from_numpy(dataset_mmap[sample_indices].astype("float32"))
- 
--        del X_train
--        gc.collect()
++            if standardize:
++                nn_model[0].fit(X_train)
++
 +            y = LMI._run_kmeans(n_buckets, data_dim, X_train, metric_type)
- 
--        lmi = LMI(n_buckets, data_dim, nn)
++
 +            LMI._train_model(nn_model, X_train, y, epochs, lr)
 +            if model_path:
 +                os.makedirs(os.path.dirname(model_path) or ".", exist_ok=True)
 +                torch.save(nn_model.state_dict(), model_path)
 +                print(f"  Model saved to {model_path}")
- 
--        # Store the vectors and their IDs in the corresponding buckets
--        lmi._create_buckets(dataset, n_data, chunk_size)
++
 +            del X_train
 +            gc.collect()
- 
++
 +        lmi = LMI(n_buckets, data_dim, nn_model, metric_type, storage_dtype, workers, inner_threads)
 +        lmi._create_buckets(dataset_mmap, n_data, chunk_size, assignments_only=assignments_only)
          return lmi
@@ -712,6 +739,10 @@ index 9291526..d848015 100644
 +             "compute_true_neighbors.py). When set, skips inline kNN.",
 +    )
 +    parser.add_argument('--metric', type=str, required=True, choices=['l2', 'ip'])
++    parser.add_argument(
++        '--standardize', action='store_true',
++        help="Standardize the classifier input per dimension (k-means and bucket distances stay on the raw vectors).",
++    )
      args = parser.parse_args()
  
 -    task1(**vars(args))
@@ -805,6 +836,7 @@ index 9291526..d848015 100644
 +            args.inner_threads,
 +            model_filename,
 +            assignments_only=args.consistency_only,
++            standardize=args.standardize,
 +        )
 +        total_build_time = time.time() - start
 +        print(f"  Index built in: {total_build_time:.2f}s")

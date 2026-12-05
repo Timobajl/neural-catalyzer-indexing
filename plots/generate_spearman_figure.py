@@ -12,11 +12,13 @@ computations. The Spearman rank correlation over the spaces of that configuratio
 whether the space with higher consistency also gives higher recall. Configurations are kept
 apart, because a larger bucket count lowers consistency and raises recall at a fixed budget.
 The recall at the budget is interpolated on the measured recall-cost curve, linearly in
-log10(distance computations). HNSW has no buckets and is left out. The correlations are
-also printed, at the budget of the figure and at a second budget.
+log10(distance computations). HNSW has no buckets and is left out. The script also prints
+the mean rho with its exact p (Table 5.6) and the rho of the control run (Section 5.8).
 
 Usage (from the repository root): python plots/generate_spearman_figure.py
 """
+
+import itertools
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -25,7 +27,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 from scipy.stats import spearmanr
 
-from common import DIM_COLORS, ORIGINAL_DIM, load_results, output_dim, save, space_name
+from common import DIM_COLORS, ORIGINAL_DIM, RESULTS_ROOT, load_results, output_dim, save, space_name
 
 # Budget of the figure. 10 000 is 1 % of the 1M databases. On LAION every curve starts
 # above 14 000, and 70 000 is the budget closest to a measured setting in every configuration.
@@ -86,14 +88,64 @@ def per_config_rho(df):
             for c in sorted(df["config"].unique())]
 
 
+def null_rho(n):
+    """Spearman rho of every order of n spaces against the true order (n! values, equally likely)."""
+    ranks = list(range(n))
+    return [spearmanr(ranks, order)[0] for order in itertools.permutations(ranks)]
+
+
+def exact_p(groups):
+    """Exact two-sided p of the mean rho, groups = [(number of spaces, rho), ...].
+    Combines every possible rho of every configuration, nothing is sampled."""
+    dist = {0.0: 1.0}  # sum of rho so far -> probability
+    for n, _ in groups:
+        values = null_rho(n)
+        new = {}
+        for s, p in dist.items():
+            for v in values:
+                key = round(s + v, 9)
+                new[key] = new.get(key, 0.0) + p / len(values)
+        dist = new
+    observed = sum(r for _, r in groups)
+    return sum(p for s, p in dist.items() if abs(s) >= abs(observed) - 1e-9)
+
+
 def budget_sweep(ds):
     print(f"\n{ds} budget sweep (rho per configuration, smallest first):")
     for budget in SWEEP[ds]:
-        line = []
+        line, groups = [], []
         for title, index, pattern, config_col in INDEXES:
-            rhos = per_config_rho(collect(ds, index, pattern, config_col, budget))
+            df = collect(ds, index, pattern, config_col, budget)
+            rhos = per_config_rho(df)
+            groups += [(int((df["config"] == c).sum()), r) for c, r in zip(sorted(df["config"].unique()), rhos)]
             line.append(f"{title} " + " / ".join(f"{r:+.2f}" for r in rhos))
         print(f"  {budget:>7,}: " + " | ".join(line))
+        print(f"           mean rho {np.mean([r for _, r in groups]):+.2f} over {len(groups)} configurations,"
+              f" exact p {exact_p(groups):.2g}")
+        if (RESULTS_ROOT / "rerank" / ds).is_dir():
+            control_run(ds, budget)
+
+
+def control_run(ds, budget):
+    """Rho of IVFFlat and LMI with the control-run recall (Section 5.8, results/rerank/).
+    In the original space the control run is the main run."""
+    main_groups, control_groups = [], []
+    for _, index, pattern, config_col in INDEXES[:2]:
+        main = collect(ds, index, pattern, config_col, budget)
+        rerank = pd.concat([pd.read_csv(f) for f in
+                            sorted((RESULTS_ROOT / "rerank" / ds).glob(f"rerank_{index}_catalyzer*.csv"))])
+        rerank["space"] = rerank["space"].map(space_name)
+        recall = {key: recall_at_budget(g, budget) for key, g in rerank.groupby(["space", "n_buckets"])}
+        control = main.copy()
+        catalyzer = control["space"] != "original"
+        control.loc[catalyzer, "recall"] = [recall[(s, c)] for s, c in
+                                            zip(control.loc[catalyzer, "space"], control.loc[catalyzer, "config"])]
+        for df, groups in ((main, main_groups), (control, control_groups)):
+            groups += [(int((df["config"] == c).sum()), r)
+                       for c, r in zip(sorted(df["config"].unique()), per_config_rho(df))]
+    print(f"           IVFFlat + LMI: mean rho {np.mean([r for _, r in main_groups]):+.2f} (p {exact_p(main_groups):.2g}),"
+          f" with the control-run recall {np.mean([r for _, r in control_groups]):+.2f}"
+          f" (p {exact_p(control_groups):.2g})")
 
 
 def plot(ds):

@@ -69,12 +69,20 @@ def output_dim(space):
 
 def load_results(index, ds, pattern, run=None):
     """All rows of the CSVs matching pattern in results/<index>/<ds>/, or in its subfolder run
-    (a repetition such as run2)."""
+    (a repetition such as run2). Where results/<index>/<ds>/standardized/ exists (LMI on
+    BigANN-1M, classifier input standardized), the original space is taken from it."""
     folder = RESULTS_ROOT / index / ds / (run or "")
     csvs = sorted(folder.glob(pattern))
     if not csvs:
         raise FileNotFoundError(f"no {pattern} in {folder}")
-    return pd.concat([pd.read_csv(c) for c in csvs], ignore_index=True)
+    df = pd.concat([pd.read_csv(c) for c in csvs], ignore_index=True)
+    std = RESULTS_ROOT / index / ds / "standardized" / (run or "")
+    if std.is_dir():
+        std_csvs = sorted(std.glob(pattern))
+        if not std_csvs:
+            raise FileNotFoundError(f"no {pattern} in {std}")
+        df = pd.concat([df[df["space"] != "original"]] + [pd.read_csv(c) for c in std_csvs], ignore_index=True)
+    return df
 
 
 def common_nprobe(df):

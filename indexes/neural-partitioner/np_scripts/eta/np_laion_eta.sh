@@ -2,7 +2,7 @@
 #PBS -l select=1:ncpus=2:mem=28gb:ngpus=1:gpu_mem=20gb:scratch_ssd=180gb
 #PBS -l walltime=06:00:00
 # Usage: qsub -v ETA=120 np_scripts/eta/np_laion_eta.sh
-# The thesis sweeps ETA over 40, 50, 60, 80, 100, 120, 140, 160, 170, 200, 220.
+# The thesis sweeps ETA over 60, 80, 100, 120, 140, 160, 170, 200, 220.
 
 set -euo pipefail
 

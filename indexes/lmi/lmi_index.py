@@ -227,6 +227,23 @@ class LMIDataset(Dataset):
     def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:
         return self.X[index], self.y[index]
 
+class Standardize(torch.nn.Module):
+    """Per-dimension (x - mean) / std of the training sample, computed as sklearn StandardScaler."""
+
+    def __init__(self, dim: int):
+        super().__init__()
+        self.register_buffer("mean", torch.zeros(dim))
+        self.register_buffer("std", torch.ones(dim))
+
+    def fit(self, X: Tensor) -> None:
+        self.mean.copy_(X.mean(0))
+        std = X.std(0, unbiased=False)
+        self.std.copy_(torch.where(std > 0, std, torch.ones_like(std)))
+
+    def forward(self, x: Tensor) -> Tensor:
+        return (x - self.mean) / self.std
+
+
 class LMI:
     def __init__(
         self,
@@ -443,16 +460,16 @@ class LMI:
         inner_threads: int,
         model_path: str = None,
         assignments_only: bool = False,
+        standardize: bool = False,
     ) -> LMI:
 
         n_data, data_dim = dataset_mmap.shape
         storage_dtype = torch_storage_dtype(dataset_mmap.dtype)
         print(f"  Bucket storage dtype: {storage_dtype}")
-        nn_model = Sequential(
-            Linear(data_dim, 512),
-            ReLU(),
-            Linear(512, n_buckets),
-        )
+        layers = [Linear(data_dim, 512), ReLU(), Linear(512, n_buckets)]
+        if standardize:
+            layers.insert(0, Standardize(data_dim))
+        nn_model = Sequential(*layers)
 
         if model_path and os.path.exists(model_path):
             print(f"  Loading saved model from {model_path}...")
@@ -462,6 +479,8 @@ class LMI:
             print("  Loading random training sample into RAM...")
             sample_indices = np.sort(np.random.choice(n_data, sample_size, replace=False))
             X_train = torch.from_numpy(dataset_mmap[sample_indices].astype("float32"))
+            if standardize:
+                nn_model[0].fit(X_train)
 
             y = LMI._run_kmeans(n_buckets, data_dim, X_train, metric_type)
 
@@ -518,6 +537,10 @@ if __name__ == '__main__':
              "compute_true_neighbors.py). When set, skips inline kNN.",
     )
     parser.add_argument('--metric', type=str, required=True, choices=['l2', 'ip'])
+    parser.add_argument(
+        '--standardize', action='store_true',
+        help="Standardize the classifier input per dimension (k-means and bucket distances stay on the raw vectors).",
+    )
     args = parser.parse_args()
 
     if args.threads < 1:
@@ -610,6 +633,7 @@ if __name__ == '__main__':
             args.inner_threads,
             model_filename,
             assignments_only=args.consistency_only,
+            standardize=args.standardize,
         )
         total_build_time = time.time() - start
         print(f"  Index built in: {total_build_time:.2f}s")

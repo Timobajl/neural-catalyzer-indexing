@@ -27,10 +27,10 @@ index 0000000..be1621a
 +SOFTWARE.
 diff --git a/lmi_index.py b/lmi_index.py
 new file mode 100644
-index 0000000..d848015
+index 0000000..07bc044
 --- /dev/null
 +++ b/lmi_index.py
-@@ -0,0 +1,679 @@
+@@ -0,0 +1,703 @@
 +"""
 +LMI benchmark, modified from task1.py of the reference implementation
 +(https://github.com/Coda-Research-Group/LearnedMetricIndex/blob/paper-sisap24-indexing-challenge/task1.py).
@@ -260,6 +260,23 @@ index 0000000..d848015
 +    def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:
 +        return self.X[index], self.y[index]
 +
++class Standardize(torch.nn.Module):
++    """Per-dimension (x - mean) / std of the training sample, computed as sklearn StandardScaler."""
++
++    def __init__(self, dim: int):
++        super().__init__()
++        self.register_buffer("mean", torch.zeros(dim))
++        self.register_buffer("std", torch.ones(dim))
++
++    def fit(self, X: Tensor) -> None:
++        self.mean.copy_(X.mean(0))
++        std = X.std(0, unbiased=False)
++        self.std.copy_(torch.where(std > 0, std, torch.ones_like(std)))
++
++    def forward(self, x: Tensor) -> Tensor:
++        return (x - self.mean) / self.std
++
++
 +class LMI:
 +    def __init__(
 +        self,
@@ -476,16 +493,16 @@ index 0000000..d848015
 +        inner_threads: int,
 +        model_path: str = None,
 +        assignments_only: bool = False,
++        standardize: bool = False,
 +    ) -> LMI:
 +
 +        n_data, data_dim = dataset_mmap.shape
 +        storage_dtype = torch_storage_dtype(dataset_mmap.dtype)
 +        print(f"  Bucket storage dtype: {storage_dtype}")
-+        nn_model = Sequential(
-+            Linear(data_dim, 512),
-+            ReLU(),
-+            Linear(512, n_buckets),
-+        )
++        layers = [Linear(data_dim, 512), ReLU(), Linear(512, n_buckets)]
++        if standardize:
++            layers.insert(0, Standardize(data_dim))
++        nn_model = Sequential(*layers)
 +
 +        if model_path and os.path.exists(model_path):
 +            print(f"  Loading saved model from {model_path}...")
@@ -495,6 +512,8 @@ index 0000000..d848015
 +            print("  Loading random training sample into RAM...")
 +            sample_indices = np.sort(np.random.choice(n_data, sample_size, replace=False))
 +            X_train = torch.from_numpy(dataset_mmap[sample_indices].astype("float32"))
++            if standardize:
++                nn_model[0].fit(X_train)
 +
 +            y = LMI._run_kmeans(n_buckets, data_dim, X_train, metric_type)
 +
@@ -551,6 +570,10 @@ index 0000000..d848015
 +             "compute_true_neighbors.py). When set, skips inline kNN.",
 +    )
 +    parser.add_argument('--metric', type=str, required=True, choices=['l2', 'ip'])
++    parser.add_argument(
++        '--standardize', action='store_true',
++        help="Standardize the classifier input per dimension (k-means and bucket distances stay on the raw vectors).",
++    )
 +    args = parser.parse_args()
 +
 +    if args.threads < 1:
@@ -643,6 +666,7 @@ index 0000000..d848015
 +            args.inner_threads,
 +            model_filename,
 +            assignments_only=args.consistency_only,
++            standardize=args.standardize,
 +        )
 +        total_build_time = time.time() - start
 +        print(f"  Index built in: {total_build_time:.2f}s")
@@ -795,6 +819,61 @@ index 0000000..d2db245
 +
 +    rm -rf "$TARGET"
 +done
++
++clean_scratch
+diff --git a/lmi_scripts/lmi_bigann_standardized.sh b/lmi_scripts/lmi_bigann_standardized.sh
+new file mode 100644
+index 0000000..4bbb6d1
+--- /dev/null
++++ b/lmi_scripts/lmi_bigann_standardized.sh
+@@ -0,0 +1,49 @@
++#!/bin/bash
++#PBS -l select=1:ncpus=32:mem=16gb:scratch_ssd=5gb:cluster=halmir
++#PBS -l walltime=02:00:00
++# Usage: qsub lmi_scripts/lmi_bigann_standardized.sh
++# LMI on BigANN-1M in the original space with the classifier input standardized.
++
++set -euo pipefail
++
++REPO_DIR="${REPO_DIR:-/storage/brno2/home/martykant/neural-catalyzer-indexing}"
++source "$REPO_DIR/config.sh"
++SCRIPT_DIR="$REPO_DIR/indexes/lmi"
++OUTPUT_DIR=${OUTPUT_DIR:-"$REPO_DIR/results/lmi/bigann/standardized"}
++
++BIGANN_ORIG="$DATA_DIR/bigann/original/"
++TARGET_ORIG="$SCRATCHDIR/original"
++
++export OMP_NUM_THREADS=$PBS_NUM_PPN
++export MKL_NUM_THREADS=$PBS_NUM_PPN
++
++mkdir -p $OUTPUT_DIR
++
++module add mambaforge
++
++LOG="$OUTPUT_DIR/stdout.log"
++echo "Logging output to $LOG"
++exec >> "$LOG" 2>&1
++
++echo "====================================================="
++echo "Job start: $(date)"
++echo "Host: $(hostname)"
++echo "====================================================="
++
++echo "Copy bigann original"
++cp -r "$BIGANN_ORIG" "$TARGET_ORIG"
++
++mamba activate "$CONDA_ENV"
++cd $SCRIPT_DIR
++
++echo "Running LMI with bigann_original, standardized input"
++/usr/bin/time -v python -u lmi_index.py \
++  --xb $TARGET_ORIG/xb.npy \
++  --xq $TARGET_ORIG/xq.npy \
++  --gt $TARGET_ORIG/gt.npy \
++  --label original \
++  --output-dir $OUTPUT_DIR \
++  --metric l2 \
++  --standardize
 +
 +clean_scratch
 diff --git a/lmi_scripts/lmi_deep.sh b/lmi_scripts/lmi_deep.sh

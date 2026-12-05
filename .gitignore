@@ -1,5 +1,6 @@
 # Created when the scripts run
 cache/
+tmp/
 catalyzer/checkpoints/
 catalyzer/ckpts/
 example/output/
@@ -17,3 +18,11 @@ results/np/**/bin_assignments/
 # Python
 __pycache__/
 *.pyc
+
+# Neural Partitioner code, downloaded by indexes/neural-partitioner/download.sh
+indexes/neural-partitioner/*
+!indexes/neural-partitioner/download.sh
+!indexes/neural-partitioner/neural-partitioner.patch
+!indexes/neural-partitioner/np_dataset.py
+!indexes/neural-partitioner/np_index.py
+!indexes/neural-partitioner/np_scripts/
