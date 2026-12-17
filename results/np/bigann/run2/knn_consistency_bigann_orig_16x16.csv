@@ -1,0 +1,2 @@
+space,metric,dim,n,n_train,n_bins,eta,k,num_samples,knn_consistency_mean,knn_consistency_std,knn_consistency_p50,knn_consistency_p90,perfect_consistency,zero_consistency,bucket_min,bucket_max,bucket_mean,bucket_std,bucket_imbalance,empty_buckets
+bigann_orig_16x16,l2,128,1000000,1000000,256,10.0,10,10000,0.4582,0.2951,0.4,0.9,0.086,0.0592,3439,5145,3906.2,281.4,1.317,0

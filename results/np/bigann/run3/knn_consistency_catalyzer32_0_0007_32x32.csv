@@ -1,0 +1,2 @@
+space,metric,dim,n,n_train,n_bins,eta,k,num_samples,knn_consistency_mean,knn_consistency_std,knn_consistency_p50,knn_consistency_p90,perfect_consistency,zero_consistency,bucket_min,bucket_max,bucket_mean,bucket_std,bucket_imbalance,empty_buckets
+catalyzer32_0_0007_32x32,l2,32,1000000,1000000,1024,24.0,10,10000,0.3253,0.2698,0.3,0.7,0.0363,0.1351,834,1282,976.6,58.7,1.313,0
